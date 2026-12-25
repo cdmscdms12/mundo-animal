@@ -2,6 +2,10 @@
 
 Sitio web estático en español con una guía ilustrada de la fauna: 18 fichas de animales, buscador, filtros por grupo, datos curiosos y un quiz interactivo.
 
+## Demo
+
+👉 **https://cdmscdms12.github.io/mundo-animal/**
+
 ## Secciones
 
 - **Inicio**: presentación y accesos rápidos.
