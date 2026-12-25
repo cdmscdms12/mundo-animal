@@ -20,6 +20,13 @@ Al añadir un animal nuevo no hace falta tocar HTML: se renderiza solo y los con
 - Las plantillas generadas en JS usan `escapeHtml()` para insertar texto; mantenlo al añadir campos nuevos.
 - Diseño responsive y accesible: el modal se cierra con Escape, clic fuera y botón; los filtros usan `aria-pressed`; hay estilos para `prefers-reduced-motion`.
 
+## Publicación
+
+- El sitio se publica con GitHub Pages desde la rama `main` (carpeta raíz) del repositorio público `cdmscdms12/mundo-animal`.
+- URL pública: https://cdmscdms12.github.io/mundo-animal/
+- Cualquier cambio en `index.html`, `styles.css` o `script.js` requiere subirlo (commit/push o API de contenidos de GitHub) a la rama `main`; Pages reconstruye el sitio automáticamente en uno o dos minutos.
+- En esta máquina no hay `git` ni `gh` instalados; para publicar cambios se puede usar la API REST de GitHub con Node (`fetch`).
+
 ## Comandos
 
 - Verificar sintaxis JS: `node --check script.js`
