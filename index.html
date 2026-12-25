@@ -82,6 +82,69 @@
       background: rgba(16, 185, 129, 0.12);
     }
 
+    /* Insignia de Creador en la portada */
+    .creator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .creator-badge strong {
+      color: #059669;
+    }
+    [data-theme="dark"] .creator-badge strong {
+      color: #34d399;
+    }
+
+    /* Emojis interactivos en la portada */
+    .hero-main-emoji,
+    .float-emoji {
+      pointer-events: auto !important;
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .hero-main-emoji:hover,
+    .float-emoji:hover {
+      transform: scale(1.22);
+      filter: drop-shadow(0 6px 12px rgba(16, 185, 129, 0.4));
+    }
+
+    /* Botonera rápida de sonidos de animales */
+    .soundboard {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.08);
+      color: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sound-btn:hover {
+      background: rgba(16, 185, 129, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+    .sound-btn:active {
+      transform: scale(0.95);
+    }
+
     /* Botón secundario del hero */
     .hero-actions {
       flex-wrap: wrap;
@@ -242,17 +305,32 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
+          <div class="creator-badge">
+            <span>👨‍💻 Creado por:</span>
+            <strong>Carlos Daniel Mualto Sanchez</strong>
+          </div>
           <p class="eyebrow">🌍 Enciclopedia interactiva de la naturaleza</p>
           <h1>Descubre el fascinante <span class="text-gradient">reino animal</span></h1>
           <p class="lead">
-            Explora fichas ilustradas, filtra por hábitat o grupo, descubre curiosidades
-            sorprendentes y pon a prueba tu conocimiento con nuestro quiz interactivo.
+            Explora fichas ilustradas, filtra por hábitat o grupo, escucha sonidos de animales
+            y pon a prueba tu conocimiento con nuestro quiz interactivo.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#animales">Explorar animales</a>
             <button class="btn btn-surprise" id="random-animal-btn" type="button">🎲 ¡Sorpréndeme!</button>
             <a class="btn btn-ghost" href="#quiz">Jugar el Quiz</a>
           </div>
+
+          <!-- Botonera rápida de sonidos de animales -->
+          <div class="soundboard" aria-label="Escuchar sonidos de animales">
+            <button class="sound-btn" type="button" data-sound="elefante">🐘 Elefante</button>
+            <button class="sound-btn" type="button" data-sound="leon">🦁 León</button>
+            <button class="sound-btn" type="button" data-sound="delfin">🐬 Delfín</button>
+            <button class="sound-btn" type="button" data-sound="buho">🦉 Búho</button>
+            <button class="sound-btn" type="button" data-sound="ave">🐦 Pájaro</button>
+            <button class="sound-btn" type="button" data-sound="rana">🐸 Rana</button>
+          </div>
+
           <dl class="hero-stats">
             <div>
               <dt>Fichas</dt>
@@ -273,15 +351,15 @@
           </dl>
         </div>
 
-        <div class="hero-art" aria-hidden="true">
+        <div class="hero-art">
           <div class="hero-blob">
-            <span class="hero-main-emoji">🐘</span>
+            <span class="hero-main-emoji" role="button" tabindex="0" data-sound="elefante" title="Pulsa para escuchar al elefante">🐘</span>
           </div>
-          <span class="float-emoji float-1">🦁</span>
-          <span class="float-emoji float-2">🦋</span>
-          <span class="float-emoji float-3">🐬</span>
-          <span class="float-emoji float-4">🦉</span>
-          <span class="float-emoji float-5">🐼</span>
+          <span class="float-emoji float-1" role="button" tabindex="0" data-sound="leon" title="Pulsa para escuchar al león">🦁</span>
+          <span class="float-emoji float-2" role="button" tabindex="0" data-sound="ave" title="Pulsa para escuchar el vuelo/canto">🦋</span>
+          <span class="float-emoji float-3" role="button" tabindex="0" data-sound="delfin" title="Pulsa para escuchar al delfín">🐬</span>
+          <span class="float-emoji float-4" role="button" tabindex="0" data-sound="buho" title="Pulsa para escuchar al búho">🦉</span>
+          <span class="float-emoji float-5" role="button" tabindex="0" data-sound="rana" title="Pulsa para escuchar sonido animal">🐼</span>
         </div>
       </div>
     </section>
@@ -462,74 +540,170 @@
 
   <script src="script.js"></script>
 
-  <!-- Funciones interactivas extra y sistema de sonido -->
+  <!-- Sistema de sonidos de animales (Web Audio API) + interactividad -->
   <script>
     (function () {
-      // --- Sistema de Sonido (Web Audio API, sin archivos externos) ---
       var soundEnabled = true;
       var audioCtx = null;
 
-      function getAudioCtx() {
+      function getCtx() {
         if (!audioCtx) {
           var AudioContext = window.AudioContext || window.webkitAudioContext;
           if (AudioContext) audioCtx = new AudioContext();
         }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
         return audioCtx;
       }
 
-      function playTone(freq, duration, type, volume) {
+      function playAnimalSound(animal) {
         if (!soundEnabled) return;
-        var ctx = getAudioCtx();
+        var ctx = getCtx();
         if (!ctx) return;
-        var osc = ctx.createOscillator();
-        var gain = ctx.createGain();
-        osc.type = type || "sine";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        gain.gain.setValueAtTime(volume || 0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (duration || 0.15));
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + (duration || 0.15));
+        var now = ctx.currentTime;
+
+        if (animal === "leon") {
+          // Rugido grave con modulación
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(85, now + 0.55);
+          osc.frequency.exponentialRampToValueAtTime(60, now + 0.9);
+          var filter = ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(420, now);
+          filter.frequency.exponentialRampToValueAtTime(180, now + 0.9);
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.0);
+        } else if (animal === "elefante") {
+          // Barrito / trompeta aguda descendente
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.18);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.65);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.85);
+          var filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(900, now);
+          filter.Q.setValueAtTime(2.5, now);
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.95);
+        } else if (animal === "delfin") {
+          // Silbidos rápidos y agudos
+          [0, 0.14, 0.28].forEach(function (offset, i) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "sine";
+            var startF = 1600 + i * 250;
+            osc.frequency.setValueAtTime(startF, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(startF + 900, now + offset + 0.09);
+            osc.frequency.exponentialRampToValueAtTime(startF - 200, now + offset + 0.13);
+            gain.gain.setValueAtTime(0.01, now + offset);
+            gain.gain.linearRampToValueAtTime(0.1, now + offset + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.14);
+          });
+        } else if (animal === "buho") {
+          // Ulular: "uh-uuh"
+          [0, 0.35].forEach(function (offset, i) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(i === 0 ? 410 : 390, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(i === 0 ? 350 : 320, now + offset + 0.28);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.linearRampToValueAtTime(0.16, now + offset + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.32);
+          });
+        } else if (animal === "ave") {
+          // Trino alegre de pájaro
+          [0, 0.12, 0.26].forEach(function (offset) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(2100, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(3200, now + offset + 0.05);
+            osc.frequency.exponentialRampToValueAtTime(1900, now + offset + 0.1);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.linearRampToValueAtTime(0.09, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.12);
+          });
+        } else if (animal === "rana") {
+          // Croar: "ribbit"
+          [0, 0.18].forEach(function (offset) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(220, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(420, now + offset + 0.08);
+            osc.frequency.exponentialRampToValueAtTime(180, now + offset + 0.14);
+            gain.gain.setValueAtTime(0.01, now + offset);
+            gain.gain.linearRampToValueAtTime(0.15, now + offset + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.15);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.16);
+          });
+        } else {
+          // Sonido suave general
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(580, now);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
       }
 
-      function playClick() {
-        playTone(520, 0.08, "triangle", 0.07);
-      }
-
-      function playPop() {
-        playTone(620, 0.09, "sine", 0.08);
-        setTimeout(function () { playTone(880, 0.12, "sine", 0.07); }, 65);
-      }
-
-      function playChime() {
-        playTone(523.25, 0.12, "sine", 0.07); // Do
-        setTimeout(function () { playTone(659.25, 0.12, "sine", 0.07); }, 75); // Mi
-        setTimeout(function () { playTone(783.99, 0.18, "sine", 0.07); }, 150); // Sol
-      }
-
+      // Botón silenciar/activar sonido
       var soundToggle = document.getElementById("sound-toggle");
       if (soundToggle) {
         soundToggle.addEventListener("click", function () {
           soundEnabled = !soundEnabled;
           soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
           soundToggle.title = soundEnabled ? "Sonido activado" : "Sonido silenciado";
-          if (soundEnabled) playPop();
+          if (soundEnabled) playAnimalSound("ave");
         });
       }
 
-      // Sonido suave al hacer clic en botones, filtros o fichas de animales
-      document.addEventListener("click", function (e) {
-        if (e.target.closest("#sound-toggle, #next-fact-btn, #random-animal-btn, .habitat-card")) return;
-        if (e.target.closest("button, .btn, .animal-card, #animal-grid article")) {
-          playClick();
-        }
+      // Conectar todos los botones y emojis con atributo data-sound
+      document.querySelectorAll("[data-sound]").forEach(function (el) {
+        el.addEventListener("click", function () {
+          playAnimalSound(el.getAttribute("data-sound"));
+        });
       });
 
-      // 1. Barra de progreso y botón "Volver arriba"
+      // Barra de progreso y botón volver arriba
       var progressBar = document.getElementById("scroll-progress");
       var backToTop = document.getElementById("back-to-top");
       window.addEventListener("scroll", function () {
@@ -541,17 +715,16 @@
       });
       if (backToTop) {
         backToTop.addEventListener("click", function () {
-          playPop();
+          playAnimalSound("ave");
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
       }
 
-      // 2. Cinta de datos curiosos aleatorios
+      // Cinta de datos curiosos aleatorios
       var facts = [
         "El corazón de un camarón está ubicado en su cabeza.",
         "Los flamencos nacen con plumas grises y se vuelven rosados por su comida.",
         "Las abejas pueden reconocer rostros humanos.",
-        "Un solo grupo de cuervos se llama bandada, aunque en inglés se dice 'murder'.",
         "Los elefantes son los únicos mamíferos terrestres que no pueden saltar.",
         "Las huellas de los koalas son casi idénticas a las de los humanos."
       ];
@@ -560,18 +733,21 @@
       var nextFactBtn = document.getElementById("next-fact-btn");
       if (nextFactBtn && tickerText) {
         nextFactBtn.addEventListener("click", function () {
-          playPop();
+          playAnimalSound("delfin");
           factIdx = (factIdx + 1) % facts.length;
           tickerText.innerHTML = "💡 <strong>Dato rápido:</strong> " + facts[factIdx];
         });
       }
 
-      // 3. Filtrado rápido al pulsar una tarjeta de hábitat
+      // Filtrado rápido al pulsar una tarjeta de hábitat
       var searchInput = document.getElementById("search-input");
       document.querySelectorAll(".habitat-card[data-habitat]").forEach(function (card) {
         card.addEventListener("click", function () {
-          playPop();
           var habitat = card.getAttribute("data-habitat");
+          if (habitat === "sabana") playAnimalSound("leon");
+          else if (habitat === "océano") playAnimalSound("delfin");
+          else if (habitat === "selva") playAnimalSound("rana");
+          else playAnimalSound("ave");
           if (searchInput && habitat) {
             searchInput.value = habitat;
             searchInput.dispatchEvent(new Event("input", { bubbles: true }));
@@ -579,11 +755,11 @@
         });
       });
 
-      // 4. Botón "¡Sorpréndeme!" (abre una ficha al azar de las que ya generó script.js)
+      // Botón "¡Sorpréndeme!"
       var randomBtn = document.getElementById("random-animal-btn");
       if (randomBtn) {
         randomBtn.addEventListener("click", function () {
-          playChime();
+          playAnimalSound("elefante");
           var cards = document.querySelectorAll("#animal-grid button, #animal-grid .animal-card, #animal-grid article");
           if (cards.length > 0) {
             var chosen = cards[Math.floor(Math.random() * cards.length)];
